@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sandveld">
+<meta name="theme-color" content="#1a5c3a">
+<meta name="description" content="Sandveld Buy &amp; Sell — Rent-to-Own Contract Management">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Sandveld Buy &amp; Sell — Contracts</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --green:#1a5c3a;--green-light:#2a7a50;--green-pale:#e8f5ee;
+  --gold:#c9a84c;--gold-pale:#faf3e0;
+  --cream:#f9f6f0;--white:#ffffff;
+  --dark:#1a1a1a;--mid:#4a4a4a;--soft:#8a8a8a;--border:#d8d2c4;
+  --red:#c0392b;--red-pale:#fdecea;
+  --radius:12px;--radius-sm:8px;
+}
+
+html,body{height:100%;overflow:hidden}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--dark);font-size:15px;display:flex;flex-direction:column}
+
+/* ── HEADER ── */
+.header{
+  background:var(--green);color:white;
+  padding:env(safe-area-inset-top, 12px) 20px 0;
+  padding-top:max(env(safe-area-inset-top),12px);
+  flex-shrink:0;
+  box-shadow:0 2px 16px rgba(0,0,0,0.22)
+}
+.header-inner{padding-bottom:14px}
+.header h1{font-family:'Playfair Display',serif;font-size:21px;letter-spacing:0.3px}
+.header p{font-size:11px;opacity:0.65;margin-top:2px;font-weight:300}
+.gold-bar{height:3px;background:linear-gradient(90deg,var(--gold),#e8c96a,var(--gold));margin-top:14px}
+
+/* ── NAV TABS ── */
+.nav{display:flex;background:var(--white);border-bottom:1px solid var(--border);flex-shrink:0}
+.nav-btn{
+  flex:1;padding:11px 6px;border:none;background:none;
+  font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;
+  color:var(--soft);cursor:pointer;border-bottom:2.5px solid transparent;
+  transition:all .2s;white-space:nowrap
+}
+.nav-btn.active{color:var(--green);border-bottom-color:var(--green)}
+.nav-btn svg{display:block;margin:0 auto 3px}
+
+/* ── SCROLL AREA ── */
+.scroll-area{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+
+/* ── VIEWS ── */
+.view{display:none;padding:14px 14px 30px;max-width:580px;margin:0 auto}
+.view.active{display:block}
+
+/* ── CARDS ── */
+.card{background:var(--white);border-radius:var(--radius);border:1px solid var(--border);padding:16px;margin-bottom:12px}
+.card-title{
+  font-size:11px;font-weight:500;color:var(--green);
+  text-transform:uppercase;letter-spacing:1px;
+  margin-bottom:14px;display:flex;align-items:center;gap:7px;
+  padding-bottom:10px;border-bottom:1px solid var(--border)
+}
+
+/* ── FORM FIELDS ── */
+.field{margin-bottom:11px}
+.field label{display:block;font-size:12px;font-weight:500;color:var(--mid);margin-bottom:4px}
+.field input,.field select,.field textarea{
+  width:100%;border:1.5px solid var(--border);border-radius:var(--radius-sm);
+  padding:11px 13px;font-family:'DM Sans',sans-serif;font-size:14px;
+  color:var(--dark);background:var(--cream);outline:none;
+  transition:border .15s,background .15s;
+  -webkit-appearance:none;appearance:none
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:var(--green);background:var(--white)
+}
+.field textarea{resize:vertical;min-height:64px;line-height:1.5}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238a8a8a' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:36px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.req::after{content:' *';color:var(--red);font-size:11px}
+.note{font-size:11px;color:var(--soft);margin-top:3px}
+
+/* ── PAYMENT DISPLAY ── */
+.pay-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:14px}
+.pay-row:last-child{border-bottom:none}
+.pay-row .lbl{color:var(--mid)}
+.pay-row .amt{font-weight:500}
+.pay-row.total-row .lbl{font-weight:500;font-size:15px}
+.pay-row.total-row .amt{color:var(--green);font-size:17px;font-weight:700}
+.pay-breakdown{background:var(--green-pale);border-radius:var(--radius-sm);padding:12px;margin-top:12px}
+.pb-title{font-size:11px;color:var(--green);font-weight:500;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px}
+.pb-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:13px;border-bottom:1px solid rgba(26,92,58,0.12)}
+.pb-row:last-child{border-bottom:none}
+.pb-row span{color:var(--mid)}
+.pb-row strong{color:var(--green);font-weight:500}
+
+/* ── SIGNATURE ── */
+.sig-wrap{
+  border:2px dashed var(--border);border-radius:var(--radius-sm);
+  overflow:hidden;position:relative;background:var(--white);
+  touch-action:none
+}
+#sigCanvas{display:block;width:100%;cursor:crosshair}
+.sig-hint{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  font-size:13px;color:var(--soft);pointer-events:none;
+  transition:opacity .2s;gap:6px
+}
+.btn-sm{
+  padding:9px 16px;border:1.5px solid var(--border);border-radius:var(--radius-sm);
+  background:var(--white);font-family:'DM Sans',sans-serif;font-size:13px;
+  color:var(--mid);cursor:pointer;transition:all .15s
+}
+.btn-sm:active{background:var(--cream);transform:scale(0.97)}
+
+/* ── PRIMARY BUTTONS ── */
+.btn-primary{
+  width:100%;padding:15px;border:none;border-radius:var(--radius);
+  font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;
+  cursor:pointer;transition:all .15s;letter-spacing:0.3px;margin-top:6px
+}
+.btn-primary:active{transform:scale(0.98)}
+.btn-green{background:var(--green);color:white}
+.btn-green:active{background:var(--green-light)}
+.btn-gold{background:var(--gold);color:white}
+.btn-gold:active{background:#b8973a}
+.btn-red{background:var(--red);color:white}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--mid)}
+
+/* ── TERMS BOX ── */
+.terms-box{
+  background:var(--cream);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:13px;
+  font-size:12px;color:var(--mid);line-height:1.75;
+  max-height:160px;overflow-y:auto
+}
+.terms-box strong{color:var(--dark);display:block;margin-bottom:8px;font-size:13px}
+
+/* ── CONTRACT LIST ── */
+.list-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-top:2px}
+.list-header h2{font-family:'Playfair Display',serif;font-size:20px}
+.count-badge{background:var(--green-pale);color:var(--green);font-size:12px;font-weight:500;padding:4px 10px;border-radius:20px}
+.contract-item{
+  background:var(--white);border:1px solid var(--border);
+  border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;
+  cursor:pointer;transition:box-shadow .2s,transform .15s;
+  border-left:4px solid var(--green)
+}
+.contract-item:active{transform:scale(0.99);box-shadow:0 4px 16px rgba(26,92,58,0.12)}
+.ci-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.ci-name{font-weight:500;font-size:15px;color:var(--dark)}
+.ci-total{font-size:15px;font-weight:700;color:var(--green);white-space:nowrap}
+.ci-item{font-size:13px;color:var(--mid);margin-top:3px}
+.ci-meta{display:flex;gap:10px;margin-top:6px;font-size:11px;color:var(--soft)}
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:10px;padding:3px 8px;border-radius:20px;font-weight:500}
+.badge-active{background:var(--green-pale);color:var(--green)}
+.badge-paid{background:#e8eeff;color:#3a4abf}
+
+/* ── EMPTY STATE ── */
+.empty-state{text-align:center;padding:50px 20px;color:var(--soft)}
+.empty-state .es-icon{width:64px;height:64px;background:var(--cream);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.empty-state p{font-size:14px;margin-bottom:6px;color:var(--mid)}
+.empty-state small{font-size:12px}
+
+/* ── DETAIL VIEW ── */
+.back-btn{
+  display:flex;align-items:center;gap:6px;font-size:14px;
+  color:var(--green);cursor:pointer;margin-bottom:14px;
+  font-weight:500;padding:6px 0
+}
+.contract-hero{
+  background:var(--green);border-radius:var(--radius);
+  padding:18px;margin-bottom:12px;color:white
+}
+.contract-hero h2{font-family:'Playfair Display',serif;font-size:20px;color:white}
+.contract-hero .ch-meta{font-size:12px;opacity:0.7;margin-top:4px}
+.contract-hero .ch-amount{font-size:28px;font-weight:700;margin-top:10px;font-family:'Playfair Display',serif}
+.contract-hero .ch-sub{font-size:11px;opacity:0.7}
+.detail-row{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;align-items:flex-start}
+.detail-row:last-child{border-bottom:none}
+.detail-row .dk{color:var(--soft);min-width:120px;flex-shrink:0;padding-top:1px}
+.detail-row .dv{color:var(--dark);word-break:break-word;font-weight:400}
+.sig-preview{width:100%;border-radius:var(--radius-sm);border:1px solid var(--border);margin-top:6px;background:var(--white)}
+
+/* ── STATUS BAR DETAIL ── */
+.status-strip{display:flex;gap:8px;margin-bottom:12px}
+.status-pill{
+  flex:1;background:var(--white);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:10px;text-align:center
+}
+.status-pill .sp-label{font-size:10px;color:var(--soft);text-transform:uppercase;letter-spacing:0.5px}
+.status-pill .sp-val{font-size:14px;font-weight:500;color:var(--green);margin-top:2px}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--dark);color:white;padding:11px 22px;
+  border-radius:30px;font-size:13px;opacity:0;
+  transition:all .3s;z-index:9999;white-space:nowrap;
+  pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,0.25)
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── MODAL ── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.5);
+  z-index:500;display:flex;align-items:flex-end;
+  opacity:0;pointer-events:none;transition:opacity .25s
+}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal-sheet{
+  background:var(--white);border-radius:var(--radius) var(--radius) 0 0;
+  padding:20px;width:100%;max-height:85vh;overflow-y:auto;
+  transform:translateY(100%);transition:transform .3s;
+  padding-bottom:max(20px,env(safe-area-inset-bottom))
+}
+.modal-overlay.open .modal-sheet{transform:translateY(0)}
+.modal-title{font-family:'Playfair Display',serif;font-size:18px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.modal-actions{display:flex;gap:8px;margin-top:14px}
+.modal-actions .btn-primary{margin-top:0}
+
+/* ── SEARCH ── */
+.search-wrap{position:relative;margin-bottom:12px}
+.search-wrap input{
+  width:100%;border:1.5px solid var(--border);border-radius:var(--radius-sm);
+  padding:10px 14px 10px 38px;font-family:'DM Sans',sans-serif;font-size:14px;
+  background:var(--white);color:var(--dark);outline:none
+}
+.search-wrap input:focus{border-color:var(--green)}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--soft);pointer-events:none}
+
+/* ── PAYMENT LOG ── */
+.plog-item{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border);gap:10px}
+.plog-item:last-child{border-bottom:none}
+.plog-left{flex:1}
+.plog-method{font-size:11px;background:var(--green-pale);color:var(--green);padding:2px 8px;border-radius:20px;display:inline-block;margin-bottom:3px;font-weight:500}
+.plog-date{font-size:12px;color:var(--soft)}
+.plog-note{font-size:12px;color:var(--mid);margin-top:2px;font-style:italic}
+.plog-amt{font-size:16px;font-weight:700;color:var(--green);white-space:nowrap}
+
+/* ── OVERDUE BADGE ── */
+.overdue-pill{background:#fdecea;color:var(--red);font-size:10px;padding:2px 8px;border-radius:20px;font-weight:500;display:inline-block}
+
+/* ── ACCOUNTS DASHBOARD ── */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center}
+.stat-card.full{grid-column:1/-1}
+.stat-card .sc-lbl{font-size:11px;color:var(--soft);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:5px}
+.stat-card .sc-val{font-size:22px;font-weight:700;color:var(--green)}
+.stat-card .sc-sub{font-size:11px;color:var(--soft);margin-top:3px}
+.stat-card.warn .sc-val{color:var(--red)}
+.stat-card.gold .sc-val{color:var(--gold)}
+
+/* ── MINI BAR CHART ── */
+.bar-chart{display:flex;align-items:flex-end;gap:6px;height:80px;margin:8px 0 4px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bar-fill{width:100%;background:var(--green);border-radius:3px 3px 0 0;min-height:2px;transition:height .4s}
+.bar-lbl{font-size:9px;color:var(--soft);text-align:center;white-space:nowrap}
+.bar-amt{font-size:9px;color:var(--mid);text-align:center}
+
+/* ── OVERDUE LIST ── */
+.overdue-item{background:var(--red-pale);border:1px solid rgba(192,57,43,0.2);border-radius:var(--radius-sm);padding:12px;margin-bottom:8px;cursor:pointer}
+.overdue-item .oi-name{font-weight:500;font-size:14px}
+.overdue-item .oi-item{font-size:12px;color:var(--mid);margin-top:2px}
+.overdue-item .oi-days{font-size:12px;color:var(--red);font-weight:500;margin-top:4px}
+
+/* ── RECEIPT MODAL ── */
+.receipt-body{font-family:monospace;font-size:13px;background:#f5f5f5;border-radius:var(--radius-sm);padding:16px;white-space:pre-wrap;line-height:1.7;color:#1a1a1a;max-height:60vh;overflow-y:auto}
+
+/* ── DOCUMENT SCANS ── */
+.doc-scan-item{margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.doc-scan-item:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.doc-scan-label{font-size:12px;font-weight:500;color:var(--mid);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.doc-upload-btn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:10px 16px;border:1.5px dashed var(--border);border-radius:var(--radius-sm);
+  background:var(--cream);font-family:'DM Sans',sans-serif;font-size:13px;
+  color:var(--mid);cursor:pointer;transition:all .15s;width:100%;justify-content:center
+}
+.doc-upload-btn:active{background:var(--white);border-color:var(--green);color:var(--green)}
+.doc-img-wrap{position:relative;width:100%}
+.doc-img-wrap img{width:100%;border-radius:var(--radius-sm);border:1px solid var(--border);display:block;max-height:220px;object-fit:cover}
+.doc-img-actions{display:flex;gap:8px;margin-top:6px}
+.doc-retake{flex:1;padding:8px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--white);font-family:'DM Sans',sans-serif;font-size:12px;color:var(--mid);cursor:pointer;text-align:center}
+.doc-remove{padding:8px 14px;border:1px solid rgba(192,57,43,0.3);border-radius:var(--radius-sm);background:var(--red-pale);font-family:'DM Sans',sans-serif;font-size:12px;color:var(--red);cursor:pointer}
+.doc-tick{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--green);font-weight:500;margin-top:6px}
+
+@media print {
+  .header,.nav,.back-btn,.btn-primary,.btn-sm,.no-print{display:none!important}
+  body{overflow:auto}
+  .scroll-area{overflow:visible}
+  .view{padding:0}
+  .card{border:1px solid #ccc;break-inside:avoid}
+  .contract-hero{background:#1a5c3a!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+    <h1>Sandveld Buy &amp; Sell</h1>
+    <p>801 Voortrekker weg, Redelinghuys &nbsp;·&nbsp; Rent-to-Own Contracts</p>
+  </div>
+  <div class="gold-bar"></div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <button class="nav-btn active" onclick="showView('new')" id="nav-new">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+    New
+  </button>
+  <button class="nav-btn" onclick="showView('list')" id="nav-list">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+    Contracts
+  </button>
+  <button class="nav-btn" onclick="showView('accounts')" id="nav-accounts">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v10l6.9 4"/><path d="M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20z"/></svg>
+    Accounts
+  </button>
+  <button class="nav-btn" onclick="showView('backup')" id="nav-backup">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    Backup
+  </button>
+</div>
+
+<!-- SCROLL AREA -->
+<div class="scroll-area">
+
+<!-- ═══ NEW CONTRACT VIEW ═══ -->
+<div id="view-new" class="view active">
+
+  <div style="text-align:center;padding:8px 0 4px;font-size:12px;color:var(--soft)">Fields marked * are required</div>
+
+  <!-- ITEM -->
+  <div class="card">
+    <div class="card-title">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+      Item Details
+    </div>
+    <div class="field"><label class="req">Item Description</label><input type="text" id="itemDesc" placeholder="e.g. Samsung 55-inch Smart TV" autocomplete="off"></div>
+    <div class="row2">
+      <div class="field"><label class="req">Item Value (ZAR)</label><input type="number" id="itemValue" min="0" step="0.01" placeholder="0.00" inputmode="decimal" oninput="calcPayments()"></div>
+      <div class="field"><label class="req">Delivery Fee (ZAR)</label><input type="number" id="deliveryFee" min="0" step="0.01" placeholder="0.00" inputmode="decimal" value="0" oninput="calcPayments()"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Serial / Model No.</label><input type="text" id="itemSerial" placeholder="Optional" autocomplete="off"></div>
+      <div class="field"><label>Item Condition</label>
+        <select id="itemCondition">
+          <option value="">Select</option>
+          <option>New</option><option>Excellent</option><option>Good</option><option>Fair</option>
+        </select>
+      </div>
+    </div>
+    <div class="field"><label class="req">Contract Date</label><input type="date" id="contractDate"></div>
+  </div>
+
+  <!-- PAYMENT SUMMARY -->
+  <div class="card">
+    <div class="card-title">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+      Payment Summary
+    </div>
+    <div class="pay-row"><span class="lbl">Item Value</span><span class="amt" id="dItemValue">ZAR 0.00</span></div>
+    <div class="pay-row total-row"><span class="lbl">Merchandise Total</span><span class="amt" id="dTotal">ZAR 0.00</span></div>
+    <div class="pay-breakdown">
+      <div class="pb-title">Instalment Schedule (on merchandise only)</div>
+      <div class="pb-row"><span>&#9312; Deposit — due on signing (50%)</span><strong id="dDeposit">ZAR 0.00</strong></div>
+      <div class="pb-row"><span>&#9313; Payment 2 — agreed date (25%)</span><strong id="dP2">ZAR 0.00</strong></div>
+      <div class="pb-row"><span>&#9314; Payment 3 — agreed date (25%)</span><strong id="dP3">ZAR 0.00</strong></div>
+    </div>
+    <div style="background:var(--gold-pale);border:1px solid rgba(201,168,76,0.3);border-radius:var(--radius-sm);padding:11px 13px;margin-top:10px;display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:13px;color:var(--mid)">&#9888; Delivery Fee — paid upfront, separate</span>
+      <strong id="dDelivery" style="color:var(--gold)">ZAR 0.00</strong>
+    </div>
+    <div class="row2" style="margin-top:12px">
+      <div class="field"><label>Payment 2 Due Date</label><input type="date" id="dueDate2"></div>
+      <div class="field"><label>Payment 3 Due Date</label><input type="date" id="dueDate3"></div>
+    </div>
+  </div>
+
+  <!-- CUSTOMER -->
+  <div class="card">
+    <div class="card-title">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Customer Information
+    </div>
+    <div class="field"><label class="req">Full Name</label><input type="text" id="custName" placeholder="First and Last Name" autocomplete="name"></div>
+    <div class="field"><label class="req">SA ID Number</label><input type="text" id="custID" maxlength="13" placeholder="13-digit ID number" inputmode="numeric"></div>
+    <div class="row2">
+      <div class="field"><label>Phone Number</label><input type="tel" id="custPhone" placeholder="+27 ..." autocomplete="tel"></div>
+      <div class="field"><label>WhatsApp No.</label><input type="tel" id="custWA" placeholder="if different"></div>
+    </div>
+    <div class="field"><label>Email Address</label><input type="email" id="custEmail" placeholder="optional" autocomplete="email"></div>
+    <div class="field"><label>Date of Birth</label><input type="text" id="custDOB" placeholder="DD/MM/YYYY" maxlength="10" inputmode="numeric" oninput="formatDOB(this)"></div>
+  </div>
+
+  <!-- ADDRESS -->
+  <div class="card">
+    <div class="card-title">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      Residential Address
+    </div>
+    <div class="field"><label class="req">Street Address</label><input type="text" id="addrStreet" placeholder="Street number and name" autocomplete="street-address"></div>
+    <div class="field"><label>Suburb / Area</label><input type="text" id="addrSuburb" placeholder="Suburb or area name"></div>
+    <div class="row2">
+      <div class="field"><label class="req">Town / City</label><input type="text" id="addrCity" placeholder="City" autocomplete="address-level2"></div>
+      <div class="field"><label>Postal Code</label><input type="text" id="addrPostal" maxlength="4" placeholder="0000" inputmode="numeric"></div>
+    </div>
+    <div class="field"><label>Province</label>
+      <select id="addrProvince">
+        <option value="">Select province</option>
+        <option>Western Cape</option><option>Eastern Cape</option><option>Northern Cape</option>
+        <option>Gauteng</option><option>KwaZulu-Natal</option><option>Free State</option>
+        <option>Limpopo</option><option>Mpumalanga</option><option>North West</option>
+      </select>
+    </div>
+    <div class="field"><label>Delivery Address</label><input type="text" id="deliveryAddr" placeholder="If different from above"></div>
+  </div>
+
+  <!-- EMPLOYMENT -->
+  <div class="card">
+    <div class="card-title">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+      Employment &amp; Payslip Info
+    </div>
+    <div class="field"><label>Employer Name</label><input type="text" id="empName" placeholder="Company or business name" autocomplete="organization"></div>
+    <div class="field"><label>Employer Address / Town</label><input type="text" id="empAddr" placeholder="Work address"></div>
+    <div class="field"><label>Employer Contact No.</label><input type="tel" id="empPhone" placeholder="Work phone number"></div>
+    <div class="row2">
+      <div class="field"><label>Monthly Gross Income (ZAR)</label><input type="number" id="empIncome" min="0" placeholder="0.00" inputmode="decimal"></div>
+      <div class="field"><label>Monthly Net Income (ZAR)</label><input type="number" id="empNetIncome" min="0" placeholder="0.00" inputmode="decimal"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Employment Type</label>
+        <select id="empType">
+          <option value="">Select</option>
+          <option>Permanent</option><option>Contract</option><option>Part-time</option>
+          <option>Self-employed</option><option>SASSA / Grant</option><option>Pension</option><option>Other</option>
+        </select>
+      </div>
+      <div class="field"><label>Pay Day</label>
+        <select id="empPayday">
+          <option value="">Select</option>
+          <option>25th of the month</option><option>Last day of month</option>
+          <option>1st of the month</option><option>Weekly</option><option>Fortnightly</option><option>Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="field"><label>Reference / Payslip Notes</label><textarea id="empNotes" placeholder="Any additional financial or reference information..."></textarea></div>
+  </div>
+
+  <!-- NEXT OF KIN / REFERENCE -->
+  <div class="card">
+    <div class="card-title">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Next of Kin / Reference
+    </div>
+    <div class="row2">
+      <div class="field"><label>Full Name</label><input type="text" id="nokName" placeholder="Name" autocomplete="off"></div>
+      <div class="field"><label>Relationship</label><input type="text" id="nokRel" placeholder="e.g. Spouse, Parent" autocomplete="off"></div>
+    </div>
+    <div class="field"><label>Phone Number</label><input type="tel" id="nokPhone" placeholder="Contact number"></div>
+  </div>
+
+  <!-- DOCUMENTS -->
+  <div class="card">
+    <div class="card-title">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 0 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      Document Scans / Photos
+    </div>
+    <p class="note" style="margin-bottom:12px">Tap each button to take a photo or upload from gallery. Images are saved with the contract.</p>
+
+    <div class="doc-scan-item" id="docBlock_id">
+      <div class="doc-scan-label">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 15h0M12 15h0M7 11h0M12 11h0M17 11h0"/></svg>
+        SA ID Document / ID Card
+      </div>
+      <div class="doc-preview-wrap" id="prev_id">
+        <label class="doc-upload-btn" for="scan_id">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 0 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          Scan / Photo ID
+        </label>
+        <input type="file" id="scan_id" accept="image/*" capture="environment" style="display:none" onchange="handleDocScan('id', this)">
+      </div>
+    </div>
+
+    <div class="doc-scan-item" id="docBlock_address">
+      <div class="doc-scan-label">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        Proof of Address
+      </div>
+      <div class="doc-preview-wrap" id="prev_address">
+        <label class="doc-upload-btn" for="scan_address">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 0 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          Scan / Photo Address
+        </label>
+        <input type="file" id="scan_address" accept="image/*" capture="environment" style="display:none" onchange="handleDocScan('address', this)">
+      </div>
+    </div>
+
+    <div class="doc-scan-item" id="docBlock_payslip">
+      <div class="doc-scan-label">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
+        Payslip / Proof of Income
+      </div>
+      <div class="doc-preview-wrap" id="prev_payslip">
+        <label class="doc-upload-btn" for="scan_payslip">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 0 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          Scan / Photo Payslip
+        </label>
+        <input type="file" id="scan_payslip" accept="image/*" capture="environment" style="display:none" onchange="handleDocScan('payslip', this)">
+      </div>
+    </div>
+  </div>
+
+  <!-- TERMS -->
+  <div class="card">
+    <div class="card-title">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      Terms &amp; Conditions
+    </div>
+    <div class="terms-box">
+      <strong>RENT-TO-OWN AGREEMENT — SANDVELD BUY &amp; SELL</strong>
+      <strong>801 Voortrekker weg, Redelinghuys</strong>
+
+      1. <strong>Ownership:</strong> The item described in this agreement remains the sole property of Sandveld Buy &amp; Sell until the final payment has been received and confirmed in full. No transfer of ownership occurs until this point.<br><br>
+
+      2. <strong>Payment Terms:</strong> The Customer agrees to pay a deposit of 50% of the merchandise price upon signing this agreement. The remaining merchandise balance is divided into two (2) equal instalments of 25% each, due on the dates agreed at signing. The delivery fee is a separate upfront charge and is not included in the instalment schedule.<br><br>
+
+      3. <strong>Late Payments:</strong> Failure to make a payment on the agreed date may result in a late payment penalty at the discretion of Sandveld Buy &amp; Sell. Sandveld Buy &amp; Sell reserves the right to repossess the item without refund if payments are consistently not made.<br><br>
+
+      4. <strong>Care of Item:</strong> From the time of delivery, the Customer accepts full responsibility for the item. Any damage, theft, or loss of the item is the Customer's liability. The Customer must take reasonable care of the item.<br><br>
+
+      5. <strong>Delivery:</strong> The delivery fee is non-refundable once the item has been delivered. Delivery is arranged by Sandveld Buy &amp; Sell at an agreed time and date.<br><br>
+
+      6. <strong>Cancellation:</strong> Should the Customer wish to cancel after delivery, Sandveld Buy &amp; Sell will reclaim the item. Any amounts paid may be forfeited depending on the condition of the returned item.<br><br>
+
+      7. <strong>Governing Law:</strong> This agreement is governed by the laws of the Republic of South Africa.<br><br>
+
+      By signing below, the Customer confirms they have read, understood, and agree to all the terms and conditions of this Rent-to-Own Agreement with Sandveld Buy &amp; Sell.
+    </div>
+    <div style="display:flex;align-items:flex-start;gap:10px;margin-top:12px">
+      <input type="checkbox" id="termsCheck" style="width:18px;height:18px;margin-top:2px;flex-shrink:0;accent-color:var(--green)">
+      <label for="termsCheck" style="font-size:13px;color:var(--mid);line-height:1.5;cursor:pointer">
+        The customer confirms they have read and agree to the above terms and conditions.
+      </label>
+    </div>
+  </div>
+
+  <!-- SIGNATURE -->
+  <div class="card">
+    <div class="card-title">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+      Customer Signature
+    </div>
+    <p class="note" style="margin-bottom:10px">Draw signature below using finger or stylus</p>
+    <div class="sig-wrap" id="sigWrap">
+      <canvas id="sigCanvas"></canvas>
+      <div class="sig-hint" id="sigHint">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.4"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+        Sign here
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn-sm" onclick="clearSig()" style="flex:1">Clear Signature</button>
+    </div>
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+      <div style="font-size:12px;color:var(--soft);margin-bottom:6px">Store representative signature</div>
+      <div class="sig-wrap" id="repSigWrap">
+        <canvas id="repSigCanvas"></canvas>
+        <div class="sig-hint" id="repSigHint">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.4"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+          Rep sign here
+        </div>
+      </div>
+      <button class="btn-sm" onclick="clearRepSig()" style="width:100%;margin-top:8px">Clear Rep Signature</button>
+    </div>
+  </div>
+
+  <button class="btn-primary btn-gold" onclick="saveContract()">
+    ✓ &nbsp; Save Contract
+  </button>
+  <div style="height:30px"></div>
+</div>
+
+<!-- ═══ CONTRACTS LIST VIEW ═══ -->
+<div id="view-list" class="view">
+  <div class="list-header">
+    <h2>Contracts</h2>
+    <span class="count-badge" id="contractCount">0</span>
+  </div>
+  <div class="search-wrap">
+    <span class="search-icon">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </span>
+    <input type="search" id="searchInput" placeholder="Search by name or item..." oninput="renderList()">
+  </div>
+  <div id="contractList"></div>
+</div>
+
+<!-- ═══ DETAIL VIEW ═══ -->
+<div id="view-detail" class="view">
+  <div class="back-btn" onclick="showView('list')">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+    Back to Contracts
+  </div>
+  <div id="contractDetail"></div>
+</div>
+
+<!-- ═══ ACCOUNTS VIEW ═══ -->
+<div id="view-accounts" class="view">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-top:4px">
+    <h2 style="font-family:'Playfair Display',serif;font-size:20px">Accounts</h2>
+    <button class="btn-sm" onclick="exportCSV()" style="font-size:12px;padding:7px 14px;color:var(--green);border-color:var(--green)">⬇ Export CSV</button>
+  </div>
+
+  <!-- KPI CARDS -->
+  <div class="stat-grid" id="acct-kpis"></div>
+
+  <!-- MONTHLY CHART -->
+  <div class="card">
+    <div class="card-title">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Monthly Collections
+    </div>
+    <div class="bar-chart" id="acct-chart"></div>
+    <div style="font-size:11px;color:var(--soft);text-align:center">Last 6 months</div>
+  </div>
+
+  <!-- INCOME vs CONTRACTS -->
+  <div class="card">
+    <div class="card-title">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+      Income vs Contracts Report
+    </div>
+    <div id="acct-report"></div>
+  </div>
+
+  <!-- OVERDUE -->
+  <div class="card">
+    <div class="card-title" style="color:var(--red)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Overdue Payments
+    </div>
+    <div id="acct-overdue"></div>
+  </div>
+
+  <!-- FULL PAYMENT LOG -->
+  <div class="card">
+    <div class="card-title">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      All Payment Transactions
+    </div>
+    <div id="acct-txlog"></div>
+  </div>
+  <div style="height:20px"></div>
+</div>
+
+<!-- ═══ BACKUP VIEW ═══ -->
+<div id="view-backup" class="view">
+  <div style="padding-top:4px;margin-bottom:16px">
+    <h2 style="font-family:'Playfair Display',serif;font-size:20px;margin-bottom:4px">Backup &amp; Restore</h2>
+    <p style="font-size:13px;color:var(--soft)">Keep your contracts safe by backing up regularly.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Export Backup
+    </div>
+    <p style="font-size:13px;color:var(--mid);line-height:1.6;margin-bottom:14px">Downloads all contracts as a <strong>.json</strong> file. Save it to Google Drive, email it to yourself, or WhatsApp it to yourself for safe keeping.</p>
+    <div id="exportStats" style="background:var(--green-pale);border-radius:var(--radius-sm);padding:12px;margin-bottom:14px;font-size:13px;color:var(--green)"></div>
+    <button class="btn-primary btn-green" onclick="exportBackup()">⬇ &nbsp; Download Backup File</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Restore from Backup
+    </div>
+    <p style="font-size:13px;color:var(--mid);line-height:1.6;margin-bottom:14px">Select a previously exported <strong>.json</strong> backup file to restore. Choose <em>Merge</em> to add to existing, or <em>Replace All</em> to overwrite.</p>
+    <div style="position:relative;border:2px dashed var(--border);border-radius:var(--radius-sm);padding:24px;text-align:center;margin-bottom:12px">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin:0 auto 8px;display:block;color:var(--soft)"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <p style="font-size:13px;color:var(--soft)">Tap to select backup file</p>
+      <input type="file" id="importFile" accept=".json" style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%" onchange="previewImport(event)">
+    </div>
+    <div id="importPreview" style="display:none;background:var(--gold-pale);border:1px solid rgba(201,168,76,0.3);border-radius:var(--radius-sm);padding:12px;margin-bottom:12px;font-size:13px;color:var(--mid)"></div>
+    <div id="importActions" style="display:none;gap:8px;flex-direction:row">
+      <button class="btn-primary btn-outline" style="flex:1;margin-top:0" onclick="doImport('merge')">Merge with existing</button>
+      <button class="btn-primary btn-gold" style="flex:1;margin-top:0" onclick="doImport('replace')">Replace all</button>
+    </div>
+  </div>
+
+  <div class="card" style="border-color:rgba(192,57,43,0.2)">
+    <div class="card-title" style="color:var(--red);border-bottom-color:rgba(192,57,43,0.15)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Danger Zone
+    </div>
+    <p style="font-size:13px;color:var(--mid);line-height:1.6;margin-bottom:12px">Permanently delete ALL contracts. Export a backup first — this cannot be undone!</p>
+    <button class="btn-primary btn-red" onclick="confirmWipeAll()">Delete All Contracts</button>
+  </div>
+
+  <div class="card" style="background:var(--green-pale);border-color:rgba(26,92,58,0.12)">
+    <div class="card-title" style="border-bottom-color:rgba(26,92,58,0.15)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      Backup Tips
+    </div>
+    <div style="font-size:13px;color:var(--mid);line-height:2">
+      ✓ &nbsp;Back up after every new contract<br>
+      ✓ &nbsp;Save to Google Drive or Dropbox<br>
+      ✓ &nbsp;WhatsApp the file to yourself<br>
+      ✓ &nbsp;Email it to yourself monthly<br>
+      ✓ &nbsp;Never clear your browser data without a backup first
+    </div>
+  </div>
+  <div style="height:20px"></div>
+</div>
+
+</div><!-- end scroll-area -->
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-sheet">
+    <div class="modal-title" id="modalTitle">Confirm</div>
+    <div id="modalBody" style="font-size:14px;color:var(--mid);line-height:1.6"></div>
+    <div class="modal-actions">
+      <button class="btn-primary btn-outline" style="flex:1" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary btn-red" style="flex:1;margin-top:0" id="modalConfirm">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+//  STORAGE  (localStorage — works offline)
+// ══════════════════════════════════════════════
+const DB_KEY = 'sandveld_rto_v2';
+
+function loadContracts() {
+  try { return JSON.parse(localStorage.getItem(DB_KEY) || '[]'); }
+  catch { return []; }
+}
+function saveContracts(arr) {
+  localStorage.setItem(DB_KEY, JSON.stringify(arr));
+}
+
+// ══════════════════════════════════════════════
+//  DOCUMENT SCANS STATE
+// ══════════════════════════════════════════════
+let docScans = { id: null, address: null, payslip: null };
+
+const DOC_LABELS = { id: 'SA ID Document', address: 'Proof of Address', payslip: 'Payslip' };
+
+function handleDocScan(key, input) {
+  const file = input.files[0];
+  if (!file) return;
+  // Resize/compress image before storing to keep localStorage size manageable
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      const MAX = 1000;
+      let w = img.width, h = img.height;
+      if (w > MAX) { h = Math.round(h * MAX / w); w = MAX; }
+      if (h > MAX) { w = Math.round(w * MAX / h); h = MAX; }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      const compressed = canvas.toDataURL('image/jpeg', 0.75);
+      docScans[key] = compressed;
+      renderDocPreview(key, compressed);
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function renderDocPreview(key, src) {
+  const wrap = document.getElementById('prev_' + key);
+  if (!wrap) return;
+  wrap.innerHTML = `
+    <div class="doc-img-wrap">
+      <img src="${src}" alt="${DOC_LABELS[key]}">
+    </div>
+    <div class="doc-img-actions">
+      <label class="doc-retake" for="scan_${key}">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;vertical-align:middle"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 0 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        Retake
+      </label>
+      <button class="doc-remove" onclick="removeDoc('${key}')">Remove</button>
+    </div>
+    <div class="doc-tick">✓ ${DOC_LABELS[key]} captured</div>
+    <input type="file" id="scan_${key}" accept="image/*" capture="environment" style="display:none" onchange="handleDocScan('${key}', this)">
+  `;
+}
+
+function removeDoc(key) {
+  docScans[key] = null;
+  const wrap = document.getElementById('prev_' + key);
+  const label = DOC_LABELS[key].split(' ')[0] + ' ' + (DOC_LABELS[key].split(' ')[1] || '');
+  if (wrap) wrap.innerHTML = `
+    <label class="doc-upload-btn" for="scan_${key}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 0 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      Scan / Photo
+    </label>
+    <input type="file" id="scan_${key}" accept="image/*" capture="environment" style="display:none" onchange="handleDocScan('${key}', this)">
+  `;
+}
+
+// ══════════════════════════════════════════════
+//  DOB FORMATTER
+// ══════════════════════════════════════════════
+function formatDOB(input) {
+  let v = input.value.replace(/\D/g, '').slice(0, 8);
+  if (v.length >= 5) v = v.slice(0,2) + '/' + v.slice(2,4) + '/' + v.slice(4);
+  else if (v.length >= 3) v = v.slice(0,2) + '/' + v.slice(2);
+  input.value = v;
+}
+
+// ══════════════════════════════════════════════
+//  SIGNATURE PADS
+// ══════════════════════════════════════════════
+function makePad(canvasId, hintId) {
+  const cv = document.getElementById(canvasId);
+  const ctx = cv.getContext('2d');
+  let drawing = false, hasSig = false;
+
+  function resize() {
+    const w = cv.parentElement.offsetWidth;
+    const data = hasSig ? cv.toDataURL() : null;
+    cv.width = w; cv.height = 150;
+    ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 2.5;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (data) { const img = new Image(); img.onload = () => ctx.drawImage(img, 0, 0); img.src = data; }
+  }
+  resize();
+
+  function pos(e) {
+    const r = cv.getBoundingClientRect();
+    const s = e.touches ? e.touches[0] : e;
+    return { x: (s.clientX - r.left) * (cv.width / r.width), y: (s.clientY - r.top) * (cv.height / r.height) };
+  }
+  cv.addEventListener('mousedown', e => { drawing = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+  cv.addEventListener('mousemove', e => { if (!drawing) return; const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); hasSig = true; document.getElementById(hintId).style.opacity = '0'; });
+  cv.addEventListener('mouseup', () => drawing = false);
+  cv.addEventListener('touchstart', e => { e.preventDefault(); drawing = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }, {passive:false});
+  cv.addEventListener('touchmove', e => { e.preventDefault(); if (!drawing) return; const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); hasSig = true; document.getElementById(hintId).style.opacity = '0'; }, {passive:false});
+  cv.addEventListener('touchend', () => drawing = false);
+
+  return {
+    clear() { ctx.clearRect(0, 0, cv.width, cv.height); hasSig = false; document.getElementById(hintId).style.opacity = '1'; },
+    has() { return hasSig; },
+    data() { return hasSig ? cv.toDataURL('image/png') : null; },
+    resize
+  };
+}
+
+let custPad, repPad;
+window.addEventListener('load', () => {
+  custPad = makePad('sigCanvas', 'sigHint');
+  repPad  = makePad('repSigCanvas', 'repSigHint');
+});
+window.addEventListener('resize', () => { custPad?.resize(); repPad?.resize(); });
+function clearSig()    { custPad?.clear(); }
+function clearRepSig() { repPad?.clear(); }
+
+// ══════════════════════════════════════════════
+//  PAYMENT CALC
+// ══════════════════════════════════════════════
+function calcPayments() {
+  const val = parseFloat(document.getElementById('itemValue').value) || 0;
+  const del = parseFloat(document.getElementById('deliveryFee').value) || 0;
+  const dep = val * 0.5;
+  const rem = (val - dep) / 2;
+  document.getElementById('dItemValue').textContent = fmtR(val);
+  document.getElementById('dDelivery').textContent  = fmtR(del);
+  document.getElementById('dTotal').textContent     = fmtR(val);
+  document.getElementById('dDeposit').textContent   = fmtR(dep);
+  document.getElementById('dP2').textContent        = fmtR(rem);
+  document.getElementById('dP3').textContent        = fmtR(rem);
+}
+function fmtR(n) { var v = isNaN(n) ? 0 : Math.round(n*100)/100; return 'ZAR\u00a0' + v.toFixed(2); }
+function fmtRNum(n) { var v = isNaN(parseFloat(n)) ? 0 : Math.round(parseFloat(n)*100)/100; var s = v.toFixed(2).split('.'); var intPart = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); return 'ZAR\u00a0' + intPart + '.' + s[1]; }
+
+// ══════════════════════════════════════════════
+//  VIEWS
+// ══════════════════════════════════════════════
+function showView(v) {
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-' + v).classList.add('active');
+  const navMap = {new:'nav-new', list:'nav-list', detail:'nav-list', backup:'nav-backup', accounts:'nav-accounts'};
+  document.getElementById(navMap[v])?.classList.add('active');
+  if (v === 'list') renderList();
+  if (v === 'backup') refreshExportStats();
+  if (v === 'accounts') renderAccounts();
+  document.querySelector('.scroll-area').scrollTop = 0;
+}
+
+// ══════════════════════════════════════════════
+//  SAVE CONTRACT
+// ══════════════════════════════════════════════
+function g(id) { return document.getElementById(id)?.value?.trim() || ''; }
+
+function saveContract() {
+  if (!g('itemDesc'))    { showToast('⚠ Enter item description'); return; }
+  if (!g('itemValue'))   { showToast('⚠ Enter item value'); return; }
+  if (!g('custName'))    { showToast('⚠ Enter customer name'); return; }
+  if (!g('custID'))      { showToast('⚠ Enter customer ID number'); return; }
+  if (g('custID').length !== 13) { showToast('⚠ ID number must be 13 digits'); return; }
+  if (!g('addrStreet'))  { showToast('⚠ Enter customer street address'); return; }
+  if (!g('addrCity'))    { showToast('⚠ Enter customer city/town'); return; }
+  if (!g('contractDate')){ showToast('⚠ Select contract date'); return; }
+  if (!document.getElementById('termsCheck').checked) { showToast('⚠ Customer must agree to terms'); return; }
+  if (!custPad.has())    { showToast('⚠ Customer signature required'); return; }
+
+  const val = parseFloat(document.getElementById('itemValue').value) || 0;
+  const del = parseFloat(document.getElementById('deliveryFee').value) || 0;
+  const total = val + del;
+  const deposit = val * 0.5;
+  const p2 = (val - deposit) / 2;
+
+  const contract = {
+    id: Date.now(),
+    createdAt: new Date().toISOString(),
+    date: g('contractDate'),
+    item: {
+      desc: g('itemDesc'), serial: g('itemSerial'),
+      condition: g('itemCondition'), value: val,
+      deliveryFee: del, total
+    },
+    payments: {
+      deposit, p2, p3: p2,
+      dueDate2: g('dueDate2'), dueDate3: g('dueDate3'),
+      depositPaid: false, p2Paid: false, p3Paid: false
+    },
+    customer: {
+      name: g('custName'), idNumber: g('custID'),
+      dob: g('custDOB'), phone: g('custPhone'),
+      whatsapp: g('custWA'), email: g('custEmail')
+    },
+    address: {
+      street: g('addrStreet'), suburb: g('addrSuburb'),
+      city: g('addrCity'), postal: g('addrPostal'),
+      province: g('addrProvince'), delivery: g('deliveryAddr')
+    },
+    employment: {
+      employer: g('empName'), empAddr: g('empAddr'),
+      empPhone: g('empPhone'), income: g('empIncome'),
+      netIncome: g('empNetIncome'), type: g('empType'),
+      payday: g('empPayday'), notes: g('empNotes')
+    },
+    nok: { name: g('nokName'), rel: g('nokRel'), phone: g('nokPhone') },
+    docs: {
+      id:      docScans.id      || null,
+      address: docScans.address || null,
+      payslip: docScans.payslip || null
+    },
+    signature: custPad.data(),
+    repSignature: repPad.data(),
+    status: 'active'
+  };
+
+  const arr = loadContracts();
+  arr.unshift(contract);
+  saveContracts(arr);
+  showToast('✓ Contract saved!');
+  resetForm();
+  setTimeout(() => showView('list'), 1100);
+}
+
+function resetForm() {
+  ['itemDesc','itemValue','deliveryFee','itemSerial','contractDate',
+   'custName','custID','custDOB','custPhone','custWA','custEmail',
+   'addrStreet','addrSuburb','addrCity','addrPostal','deliveryAddr',
+   'empName','empAddr','empPhone','empIncome','empNetIncome','empNotes',
+   'nokName','nokRel','nokPhone','dueDate2','dueDate3']
+    .forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+  ['itemCondition','addrProvince','empType','empPayday']
+    .forEach(id => { const el = document.getElementById(id); if(el) el.selectedIndex = 0; });
+  document.getElementById('termsCheck').checked = false;
+  clearSig(); clearRepSig(); calcPayments();
+  // Reset document scans
+  docScans = {id: null, address: null, payslip: null};
+  ['id','address','payslip'].forEach(k => {
+    const prev = document.getElementById('prev_' + k);
+    if (prev) prev.innerHTML = `<label class="doc-upload-btn" for="scan_${k}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 0 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      Scan / Photo ${k.charAt(0).toUpperCase()+k.slice(1)}
+    </label>`;
+    const inp = document.getElementById('scan_' + k);
+    if (inp) inp.value = '';
+  });
+}
+
+// ══════════════════════════════════════════════
+//  CONTRACT LIST
+// ══════════════════════════════════════════════
+function renderList() {
+  const q = (document.getElementById('searchInput')?.value || '').toLowerCase();
+  const all = loadContracts();
+  const filtered = q ? all.filter(c =>
+    c.customer.name.toLowerCase().includes(q) ||
+    c.item.desc.toLowerCase().includes(q)
+  ) : all;
+
+  document.getElementById('contractCount').textContent = all.length;
+
+  const el = document.getElementById('contractList');
+  if (!filtered.length) {
+    el.innerHTML = `<div class="empty-state">
+      <div class="es-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+      <p>${q ? 'No results for "'+q+'"' : 'No contracts yet'}</p>
+      <small>${q ? 'Try a different search' : 'Tap New to create your first contract'}</small>
+    </div>`;
+    return;
+  }
+  el.innerHTML = filtered.map(c => {
+    const paid = [c.payments.depositPaid, c.payments.p2Paid, c.payments.p3Paid].filter(Boolean).length;
+    return `<div class="contract-item" onclick="showDetail(${c.id})">
+      <div class="ci-top">
+        <span class="ci-name">${esc(c.customer.name)}</span>
+        <span class="ci-total">${fmtRNum(c.item.total)}</span>
+      </div>
+      <div class="ci-item">${esc(c.item.desc)}</div>
+      <div class="ci-meta">
+        <span>${formatDate(c.date)}</span>
+        <span>·</span>
+        <span>${paid}/3 payments</span>
+        <span class="badge badge-${c.status}" style="margin-left:auto">${c.status}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+//  DETAIL VIEW
+// ══════════════════════════════════════════════
+function showDetail(id) {
+  const c = loadContracts().find(x => x.id === id);
+  if (!c) return;
+  const paid = [c.payments.depositPaid, c.payments.p2Paid, c.payments.p3Paid].filter(Boolean).length;
+  const paidAmt = (c.payments.depositPaid ? c.payments.deposit : 0) +
+                  (c.payments.p2Paid ? c.payments.p2 : 0) +
+                  (c.payments.p3Paid ? c.payments.p3 : 0);
+
+  document.getElementById('contractDetail').innerHTML = `
+    <div class="contract-hero">
+      <h2>${esc(c.customer.name)}</h2>
+      <div class="ch-meta">Contract Date: ${formatDate(c.date)} &nbsp;·&nbsp; Ref: #${c.id.toString().slice(-6)}</div>
+      <div class="ch-amount">${fmtRNum(c.item.total)}</div>
+      <div class="ch-sub">Total Amount</div>
+    </div>
+
+    <div class="status-strip">
+      <div class="status-pill"><div class="sp-label">Paid</div><div class="sp-val">${fmtRNum(paidAmt)}</div></div>
+      <div class="status-pill"><div class="sp-label">Outstanding</div><div class="sp-val">${fmtRNum(c.item.total - paidAmt)}</div></div>
+      <div class="status-pill"><div class="sp-label">Instalments</div><div class="sp-val">${paid} / 3</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Payment Schedule</div>
+      ${payRow(c, 'deposit', '1 — Deposit (50%)', c.payments.deposit)}
+      ${payRow(c, 'p2', '2 — Payment 2 (25%)', c.payments.p2, c.payments.dueDate2)}
+      ${payRow(c, 'p3', '3 — Payment 3 (25%)', c.payments.p3, c.payments.dueDate3)}
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        Log a Payment
+      </div>
+      <div class="row2">
+        <div class="field"><label>Amount Received (ZAR)</label><input type="number" id="logAmt_${c.id}" min="0" step="0.01" placeholder="0.00" inputmode="decimal"></div>
+        <div class="field"><label>Date</label><input type="date" id="logDate_${c.id}" value="${new Date().toISOString().split('T')[0]}"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Payment Method</label>
+          <select id="logMethod_${c.id}">
+            <option value="Cash">Cash</option>
+            <option value="EFT">EFT / Bank Transfer</option>
+            <option value="Card">Card</option>
+            <option value="SnapScan">SnapScan</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="field"><label>Apply to Instalment</label>
+          <select id="logInstalment_${c.id}">
+            <option value="deposit">1 — Deposit</option>
+            <option value="p2">2 — Payment 2</option>
+            <option value="p3">3 — Payment 3</option>
+            <option value="general">General / Unallocated</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>Note (optional)</label><input type="text" id="logNote_${c.id}" placeholder="e.g. Cash received in store"></div>
+      <button class="btn-primary btn-gold" onclick="logPayment(${c.id})" style="margin-top:4px">+ &nbsp; Record Payment &amp; Print Receipt</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Payment History
+      </div>
+      ${(c.paymentLog && c.paymentLog.length) ? c.paymentLog.slice().reverse().map(p => `
+        <div class="plog-item">
+          <div class="plog-left">
+            <div class="plog-method">${p.method}</div>
+            <div class="plog-date">${formatDate(p.date)} &nbsp;·&nbsp; ${p.instalment !== 'general' ? 'Instalment: ' + (p.instalment==='deposit'?'Deposit':p.instalment==='p2'?'Payment 2':'Payment 3') : 'General'}</div>
+            ${p.note ? `<div class="plog-note">${esc(p.note)}</div>` : ''}
+          </div>
+          <div class="plog-amt">${fmtRNum(p.amount)}</div>
+        </div>`).join('') : '<p style="font-size:13px;color:var(--soft);text-align:center;padding:12px 0">No payments recorded yet</p>'}
+    </div>
+
+    <div class="card">
+      <div class="card-title">Item Details</div>
+      ${dr('Description', c.item.desc)}
+      ${c.item.serial ? dr('Serial / Model', c.item.serial) : ''}
+      ${c.item.condition ? dr('Condition', c.item.condition) : ''}
+      ${dr('Item Value', fmtRNum(c.item.value))}
+      ${dr('Delivery Fee (upfront)', fmtRNum(c.item.deliveryFee))}
+      ${dr('Merchandise Total', fmtRNum(c.item.value))}
+      ${dr('Grand Total (incl. delivery)', fmtRNum(c.item.total))}
+    </div>
+
+    <div class="card">
+      <div class="card-title">Customer Details</div>
+      ${dr('Full Name', c.customer.name)}
+      ${dr('ID Number', c.customer.idNumber)}
+      ${c.customer.dob ? dr('Date of Birth', c.customer.dob) : ''}
+      ${c.customer.phone ? dr('Phone', c.customer.phone) : ''}
+      ${c.customer.whatsapp ? dr('WhatsApp', c.customer.whatsapp) : ''}
+      ${c.customer.email ? dr('Email', c.customer.email) : ''}
+    </div>
+
+    <div class="card">
+      <div class="card-title">Address</div>
+      ${dr('Street', c.address.street)}
+      ${c.address.suburb ? dr('Suburb', c.address.suburb) : ''}
+      ${dr('City / Town', c.address.city)}
+      ${c.address.postal ? dr('Postal Code', c.address.postal) : ''}
+      ${c.address.province ? dr('Province', c.address.province) : ''}
+      ${c.address.delivery ? dr('Delivery Address', c.address.delivery) : ''}
+    </div>
+
+    ${(c.employment.employer || c.employment.income) ? `<div class="card">
+      <div class="card-title">Employment</div>
+      ${c.employment.employer ? dr('Employer', c.employment.employer) : ''}
+      ${c.employment.empAddr ? dr('Work Address', c.employment.empAddr) : ''}
+      ${c.employment.empPhone ? dr('Work Phone', c.employment.empPhone) : ''}
+      ${c.employment.income ? dr('Gross Income', fmtRNum(c.employment.income)) : ''}
+      ${c.employment.netIncome ? dr('Net Income', fmtRNum(c.employment.netIncome)) : ''}
+      ${c.employment.type ? dr('Employment Type', c.employment.type) : ''}
+      ${c.employment.payday ? dr('Pay Day', c.employment.payday) : ''}
+      ${c.employment.notes ? dr('Notes', c.employment.notes) : ''}
+    </div>` : ''}
+
+    ${c.nok.name ? `<div class="card">
+      <div class="card-title">Next of Kin</div>
+      ${dr('Name', c.nok.name)}
+      ${c.nok.rel ? dr('Relationship', c.nok.rel) : ''}
+      ${c.nok.phone ? dr('Phone', c.nok.phone) : ''}
+    </div>` : ''}
+
+    <div class="card">
+      <div class="card-title">Signatures</div>
+      <div style="font-size:12px;color:var(--soft);margin-bottom:4px">Customer Signature</div>
+      ${c.signature ? `<img src="${c.signature}" class="sig-preview" alt="Customer Signature">` : '<p style="font-size:13px;color:var(--soft)">No signature recorded</p>'}
+      ${c.repSignature ? `<div style="font-size:12px;color:var(--soft);margin-top:12px;margin-bottom:4px">Store Representative</div><img src="${c.repSignature}" class="sig-preview" alt="Rep Signature">` : ''}
+    </div>
+
+    ${(c.docs && (c.docs.id || c.docs.address || c.docs.payslip)) ? `
+    <div class="card">
+      <div class="card-title">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 0 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        Scanned Documents
+      </div>
+      ${c.docs.id ? `<div style="margin-bottom:12px"><div style="font-size:12px;color:var(--soft);margin-bottom:5px">SA ID Document</div><img src="${c.docs.id}" style="width:100%;border-radius:var(--radius-sm);border:1px solid var(--border)"></div>` : ''}
+      ${c.docs.address ? `<div style="margin-bottom:12px"><div style="font-size:12px;color:var(--soft);margin-bottom:5px">Proof of Address</div><img src="${c.docs.address}" style="width:100%;border-radius:var(--radius-sm);border:1px solid var(--border)"></div>` : ''}
+      ${c.docs.payslip ? `<div><div style="font-size:12px;color:var(--soft);margin-bottom:5px">Payslip / Proof of Income</div><img src="${c.docs.payslip}" style="width:100%;border-radius:var(--radius-sm);border:1px solid var(--border)"></div>` : ''}
+    </div>` : ''}
+
+    <button class="btn-primary btn-green no-print" onclick="toggleStatus(${c.id})" style="margin-bottom:10px">
+      ${c.status === 'active' ? 'Mark as Fully Paid' : 'Mark as Active'}
+    </button>
+    <button class="btn-primary no-print" onclick="whatsappContract(${c.id})" style="margin-bottom:10px;background:#25D366;color:white">
+      <span style="display:flex;align-items:center;justify-content:center;gap:8px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+        WhatsApp Contract to Customer
+      </span>
+    </button>
+    <button class="btn-primary btn-outline no-print" onclick="printContract(${c.id})" style="margin-bottom:10px">
+      🖨 &nbsp; Print / Save as PDF
+    </button>
+    <button class="btn-primary btn-red no-print" onclick="confirmDelete(${c.id})" style="margin-bottom:10px">
+      Delete Contract
+    </button>
+    <div style="height:10px"></div>
+  `;
+  showView('detail');
+}
+
+function payRow(c, key, label, amount, dueDate) {
+  const paid = c.payments[key + 'Paid'];
+  const cid = c.id;
+  return `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
+    <div>
+      <div style="font-size:13px;font-weight:500;color:var(--dark)">${label}</div>
+      <div style="font-size:13px;color:var(--green);font-weight:500">${fmtRNum(amount)}</div>
+      ${dueDate ? `<div style="font-size:11px;color:var(--soft)">Due: ${formatDate(dueDate)}</div>` : ''}
+    </div>
+    <button onclick="togglePayment(${cid},'${key}')" style="
+      padding:7px 14px;border-radius:20px;border:none;font-family:'DM Sans',sans-serif;
+      font-size:12px;font-weight:500;cursor:pointer;
+      background:${paid ? 'var(--green-pale)' : 'var(--gold-pale)'};
+      color:${paid ? 'var(--green)' : 'var(--gold)'};
+      border:1px solid ${paid ? 'rgba(26,92,58,0.2)' : 'rgba(201,168,76,0.3)'}
+    ">${paid ? '✓ Paid' : 'Mark Paid'}</button>
+  </div>`;
+}
+
+function togglePayment(id, key) {
+  const arr = loadContracts();
+  const c = arr.find(x => x.id === id);
+  if (!c) return;
+  c.payments[key + 'Paid'] = !c.payments[key + 'Paid'];
+  saveContracts(arr);
+  showToast(c.payments[key + 'Paid'] ? '✓ Payment marked as paid' : 'Payment marked as unpaid');
+  showDetail(id);
+}
+
+function toggleStatus(id) {
+  const arr = loadContracts();
+  const c = arr.find(x => x.id === id);
+  if (!c) return;
+  c.status = c.status === 'active' ? 'paid' : 'active';
+  saveContracts(arr);
+  showDetail(id);
+}
+
+function confirmDelete(id) {
+  const c = loadContracts().find(x => x.id === id);
+  document.getElementById('modalTitle').textContent = 'Delete Contract?';
+  document.getElementById('modalBody').textContent = `This will permanently delete the contract for ${c?.customer.name}. This cannot be undone.`;
+  document.getElementById('modalConfirm').onclick = () => { deleteContract(id); closeModal(); };
+  document.getElementById('confirmModal').classList.add('open');
+}
+function closeModal() { document.getElementById('confirmModal').classList.remove('open'); }
+function deleteContract(id) {
+  saveContracts(loadContracts().filter(c => c.id !== id));
+  showToast('Contract deleted');
+  showView('list');
+}
+
+// ══════════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════════
+function dr(k, v) {
+  return `<div class="detail-row"><span class="dk">${k}</span><span class="dv">${esc(v)}</span></div>`;
+}
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function formatDate(d) {
+  if (!d) return '';
+  const [y,m,day] = d.split('-');
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${parseInt(day)} ${months[parseInt(m)-1]} ${y}`;
+}
+function showToast(msg, dur=2600) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._tid);
+  t._tid = setTimeout(() => t.classList.remove('show'), dur);
+}
+
+// ══════════════════════════════════════════════
+//  PAYMENT LOGGING
+// ══════════════════════════════════════════════
+function logPayment(id) {
+  const amtEl = document.getElementById('logAmt_' + id);
+  const dateEl = document.getElementById('logDate_' + id);
+  const methodEl = document.getElementById('logMethod_' + id);
+  const instalmentEl = document.getElementById('logInstalment_' + id);
+  const noteEl = document.getElementById('logNote_' + id);
+
+  const amt = parseFloat(amtEl?.value) || 0;
+  if (amt <= 0) { showToast('⚠ Enter a payment amount'); return; }
+  if (!dateEl?.value) { showToast('⚠ Select payment date'); return; }
+
+  const arr = loadContracts();
+  const c = arr.find(x => x.id === id);
+  if (!c) return;
+
+  if (!c.paymentLog) c.paymentLog = [];
+  const entry = {
+    pid: Date.now(),
+    date: dateEl.value,
+    amount: amt,
+    method: methodEl.value,
+    instalment: instalmentEl.value,
+    note: noteEl.value.trim()
+  };
+  c.paymentLog.push(entry);
+
+  // Auto-mark instalment as paid if amount >= scheduled amount
+  const key = instalmentEl.value;
+  if (key !== 'general') {
+    const scheduled = c.payments[key];
+    const totalLogged = c.paymentLog
+      .filter(p => p.instalment === key)
+      .reduce((s, p) => s + p.amount, 0);
+    if (totalLogged >= scheduled) c.payments[key + 'Paid'] = true;
+  }
+
+  saveContracts(arr);
+  showToast('✓ Payment recorded');
+  printReceipt(c, entry);
+  showDetail(id);
+}
+
+function printReceipt(c, entry) {
+  const receiptNo = 'RCP-' + entry.pid.toString().slice(-8);
+  const win = window.open('', '_blank');
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <title>Receipt ${receiptNo}</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Courier New',monospace;font-size:13px;color:#1a1a1a;padding:20px;max-width:400px;margin:0 auto}
+    .center{text-align:center}
+    .biz{font-size:16px;font-weight:700;letter-spacing:1px}
+    .divider{border:none;border-top:1px dashed #aaa;margin:10px 0}
+    .row{display:flex;justify-content:space-between;padding:3px 0;font-size:13px}
+    .big{font-size:20px;font-weight:700;text-align:center;padding:10px 0;letter-spacing:1px}
+    .footer{font-size:11px;color:#888;text-align:center;margin-top:10px}
+    @media print{.no-print{display:none}}
+  </style></head><body>
+  <div class="center">
+    <div class="biz">SANDVELD BUY &amp; SELL</div>
+    <div style="font-size:11px;color:#555;margin-top:3px">801 Voortrekker weg, Redelinghuys</div>
+  </div>
+  <hr class="divider">
+  <div class="center" style="font-size:12px;letter-spacing:2px;margin-bottom:4px">PAYMENT RECEIPT</div>
+  <div class="row"><span>Receipt No:</span><span>${receiptNo}</span></div>
+  <div class="row"><span>Date:</span><span>${formatDate(entry.date)}</span></div>
+  <hr class="divider">
+  <div class="row"><span>Customer:</span><span>${c.customer.name}</span></div>
+  <div class="row"><span>ID Number:</span><span>${c.customer.idNumber}</span></div>
+  <div class="row"><span>Item:</span><span style="max-width:200px;text-align:right">${c.item.desc}</span></div>
+  <div class="row"><span>Contract Ref:</span><span>#${c.id.toString().slice(-6)}</span></div>
+  <hr class="divider">
+  <div class="row"><span>Payment for:</span><span>${entry.instalment === 'deposit' ? 'Deposit' : entry.instalment === 'p2' ? 'Payment 2' : entry.instalment === 'p3' ? 'Payment 3' : 'General'}</span></div>
+  <div class="row"><span>Method:</span><span>${entry.method}</span></div>
+  ${entry.note ? `<div class="row"><span>Note:</span><span>${entry.note}</span></div>` : ''}
+  <hr class="divider">
+  <div class="big">ZAR ${parseFloat(entry.amount).toFixed(2)}</div>
+  <hr class="divider">
+  <div class="row"><span>Contract Total:</span><span>${fmtRNum(c.item.total)}</span></div>
+  <div class="row"><span>Total Paid:</span><span>${fmtRNum((c.paymentLog||[]).reduce((s,p)=>s+p.amount,0))}</span></div>
+  <div class="row" style="font-weight:700"><span>Balance Due:</span><span>${fmtRNum(c.item.total - (c.paymentLog||[]).reduce((s,p)=>s+p.amount,0))}</span></div>
+  <hr class="divider">
+  <div class="footer">Thank you for your payment!<br>This is your official receipt.<br>Sandveld Buy &amp; Sell</div>
+  <div class="no-print" style="text-align:center;margin-top:18px">
+    <button onclick="window.print()" style="padding:10px 28px;background:#1a5c3a;color:white;border:none;border-radius:8px;font-size:14px;cursor:pointer">Print Receipt</button>
+  </div>
+  <script>window.onload=()=>setTimeout(()=>window.print(),400)<\/script>
+  </body></html>`);
+  win.document.close();
+}
+
+// ══════════════════════════════════════════════
+//  ACCOUNTS DASHBOARD
+// ══════════════════════════════════════════════
+function renderAccounts() {
+  const all = loadContracts();
+  const today = new Date(); today.setHours(0,0,0,0);
+
+  // ── All payment log entries across all contracts
+  const allTx = [];
+  all.forEach(c => {
+    (c.paymentLog || []).forEach(p => allTx.push({...p, contractId: c.id, customerName: c.customer.name, itemDesc: c.item.desc}));
+  });
+  allTx.sort((a,b) => b.date.localeCompare(a.date));
+
+  const totalCollected = allTx.reduce((s,p) => s + p.amount, 0);
+
+  // This month
+  const thisMonth = today.toISOString().slice(0,7);
+  const collectedThisMonth = allTx.filter(p => p.date.startsWith(thisMonth)).reduce((s,p) => s+p.amount, 0);
+
+  // Outstanding = total contract values minus what's been paid via log
+  const totalContractValue = all.reduce((s,c) => s + c.item.total, 0);
+  const totalOutstanding = all.reduce((c_sum, c) => {
+    const paid = (c.paymentLog||[]).reduce((s,p) => s+p.amount, 0);
+    return c_sum + Math.max(0, c.item.total - paid);
+  }, 0);
+
+  // Overdue: instalment due date has passed and not marked paid
+  const overdue = [];
+  all.forEach(c => {
+    if (c.status === 'paid') return;
+    const checks = [
+      {key:'p2', label:'Payment 2', due: c.payments.dueDate2},
+      {key:'p3', label:'Payment 3', due: c.payments.dueDate3}
+    ];
+    checks.forEach(({key, label, due}) => {
+      if (due && !c.payments[key+'Paid']) {
+        const dueDate = new Date(due); dueDate.setHours(0,0,0,0);
+        const daysOver = Math.floor((today - dueDate) / 86400000);
+        if (daysOver > 0) overdue.push({c, label, due, daysOver});
+      }
+    });
+  });
+
+  // ── KPI cards
+  document.getElementById('acct-kpis').innerHTML = `
+    <div class="stat-card">
+      <div class="sc-lbl">This Month</div>
+      <div class="sc-val">${fmtRNum(collectedThisMonth)}</div>
+      <div class="sc-sub">collected</div>
+    </div>
+    <div class="stat-card">
+      <div class="sc-lbl">All Time</div>
+      <div class="sc-val">${fmtRNum(totalCollected)}</div>
+      <div class="sc-sub">collected</div>
+    </div>
+    <div class="stat-card warn">
+      <div class="sc-lbl">Outstanding</div>
+      <div class="sc-val">${fmtRNum(totalOutstanding)}</div>
+      <div class="sc-sub">across ${all.filter(c=>c.status!=='paid').length} active contracts</div>
+    </div>
+    <div class="stat-card gold">
+      <div class="sc-lbl">Overdue</div>
+      <div class="sc-val">${overdue.length}</div>
+      <div class="sc-sub">instalment${overdue.length!==1?'s':''} past due</div>
+    </div>
+  `;
+
+  // ── Bar chart (last 6 months)
+  const months = [];
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(today.getFullYear(), today.getMonth() - i, 1);
+    const key = d.toISOString().slice(0,7);
+    const lbl = d.toLocaleString('default',{month:'short'});
+    const total = allTx.filter(p => p.date.startsWith(key)).reduce((s,p) => s+p.amount, 0);
+    months.push({key, lbl, total});
+  }
+  const maxM = Math.max(...months.map(m => m.total), 1);
+  document.getElementById('acct-chart').innerHTML = months.map(m => `
+    <div class="bar-col">
+      <div class="bar-amt">${m.total > 0 ? 'ZAR'+Math.round(m.total/1000)+'k' : ''}</div>
+      <div class="bar-fill" style="height:${Math.round((m.total/maxM)*70)}px"></div>
+      <div class="bar-lbl">${m.lbl}</div>
+    </div>`).join('');
+
+  // ── Income vs Contracts report
+  const active = all.filter(c => c.status !== 'paid');
+  const completedContracts = all.filter(c => c.status === 'paid');
+  document.getElementById('acct-report').innerHTML = `
+    <div style="font-size:13px">
+      <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)">
+        <span style="color:var(--soft)">Total contract value</span><strong>${fmtRNum(totalContractValue)}</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)">
+        <span style="color:var(--soft)">Total collected</span><strong style="color:var(--green)">${fmtRNum(totalCollected)}</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)">
+        <span style="color:var(--soft)">Still outstanding</span><strong style="color:var(--red)">${fmtRNum(totalOutstanding)}</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)">
+        <span style="color:var(--soft)">Active contracts</span><strong>${active.length}</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:7px 0">
+        <span style="color:var(--soft)">Completed contracts</span><strong>${completedContracts.length}</strong>
+      </div>
+    </div>
+    <div style="background:var(--cream);border-radius:var(--radius-sm);padding:10px;margin-top:12px">
+      <div style="font-size:11px;color:var(--soft);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px">Collection rate</div>
+      <div style="background:var(--border);border-radius:4px;height:10px;overflow:hidden">
+        <div style="background:var(--green);height:100%;width:${totalContractValue > 0 ? Math.round((totalCollected/totalContractValue)*100) : 0}%;border-radius:4px;transition:width .5s"></div>
+      </div>
+      <div style="font-size:12px;color:var(--mid);margin-top:4px">${totalContractValue > 0 ? Math.round((totalCollected/totalContractValue)*100) : 0}% of total contract value collected</div>
+    </div>`;
+
+  // ── Overdue list
+  const overdueEl = document.getElementById('acct-overdue');
+  if (!overdue.length) {
+    overdueEl.innerHTML = `<p style="font-size:13px;color:var(--green);text-align:center;padding:12px 0">✓ No overdue payments</p>`;
+  } else {
+    overdueEl.innerHTML = overdue.map(({c, label, due, daysOver}) => `
+      <div class="overdue-item" onclick="showDetail(${c.id})">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div class="oi-name">${esc(c.customer.name)}</div>
+          <span class="overdue-pill">${daysOver} day${daysOver!==1?'s':''} overdue</span>
+        </div>
+        <div class="oi-item">${esc(c.item.desc)}</div>
+        <div class="oi-days">${label} — due ${formatDate(due)} — ${fmtRNum(c.payments[label==='Payment 2'?'p2':'p3'])}</div>
+      </div>`).join('');
+  }
+
+  // ── Transaction log
+  const txEl = document.getElementById('acct-txlog');
+  if (!allTx.length) {
+    txEl.innerHTML = `<p style="font-size:13px;color:var(--soft);text-align:center;padding:12px 0">No payments recorded yet</p>`;
+  } else {
+    txEl.innerHTML = allTx.slice(0,50).map(p => `
+      <div class="plog-item" onclick="showDetail(${p.contractId})" style="cursor:pointer">
+        <div class="plog-left">
+          <div class="plog-method">${p.method}</div>
+          <div style="font-size:13px;font-weight:500;color:var(--dark)">${esc(p.customerName)}</div>
+          <div class="plog-date">${formatDate(p.date)} · ${esc(p.itemDesc)}</div>
+          ${p.note ? `<div class="plog-note">${esc(p.note)}</div>` : ''}
+        </div>
+        <div class="plog-amt">${fmtRNum(p.amount)}</div>
+      </div>`).join('');
+    if (allTx.length > 50) txEl.innerHTML += `<p style="font-size:12px;color:var(--soft);text-align:center;padding:8px">Showing latest 50 of ${allTx.length} transactions</p>`;
+  }
+}
+
+// ══════════════════════════════════════════════
+//  CSV EXPORT
+// ══════════════════════════════════════════════
+function exportCSV() {
+  const all = loadContracts();
+  const rows = [
+    ['Receipt No','Payment Date','Customer Name','ID Number','Item','Contract Ref','Instalment','Method','Amount (R)','Note','Contract Total (R)','Contract Status']
+  ];
+  all.forEach(c => {
+    (c.paymentLog || []).forEach(p => {
+      rows.push([
+        'RCP-' + p.pid.toString().slice(-8),
+        p.date,
+        c.customer.name,
+        c.customer.idNumber,
+        c.item.desc,
+        '#' + c.id.toString().slice(-6),
+        p.instalment === 'deposit' ? 'Deposit' : p.instalment === 'p2' ? 'Payment 2' : p.instalment === 'p3' ? 'Payment 3' : 'General',
+        p.method,
+        parseFloat(p.amount).toFixed(2),
+        p.note || '',
+        c.item.total.toFixed(2),
+        c.status
+      ]);
+    });
+    // If no payment log entries, still include contract summary
+    if (!c.paymentLog || !c.paymentLog.length) {
+      rows.push(['','',c.customer.name,c.customer.idNumber,c.item.desc,'#'+c.id.toString().slice(-6),'','','0.00','',c.item.total.toFixed(2),c.status]);
+    }
+  });
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `sandveld-accounts-${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('✓ CSV exported — open in Excel');
+}
+
+// ══════════════════════════════════════════════
+//  BACKUP & RESTORE
+// ══════════════════════════════════════════════
+function refreshExportStats() {
+  const all = loadContracts();
+  const total = all.reduce((s, c) => s + (c.item?.total || 0), 0);
+  document.getElementById('exportStats').innerHTML =
+    `<strong>${all.length}</strong> contract${all.length !== 1 ? 's' : ''} stored &nbsp;·&nbsp; Total value: <strong>${fmtRNum(total)}</strong>`;
+}
+
+function exportBackup() {
+  const all = loadContracts();
+  if (!all.length) { showToast('No contracts to export'); return; }
+  const payload = {
+    app: 'Sandveld Buy & Sell',
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    count: all.length,
+    contracts: all
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const dateStr = new Date().toISOString().slice(0,10);
+  a.href = url;
+  a.download = `sandveld-backup-${dateStr}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast(`✓ Backup of ${all.length} contracts downloaded`);
+}
+
+let importData = null;
+function previewImport(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!parsed.contracts || !Array.isArray(parsed.contracts)) throw new Error('Invalid format');
+      importData = parsed.contracts;
+      const prev = document.getElementById('importPreview');
+      prev.style.display = 'block';
+      prev.innerHTML = `<strong>File ready to restore:</strong><br>
+        ${importData.length} contract${importData.length !== 1 ? 's' : ''} found<br>
+        Exported: ${parsed.exportedAt ? new Date(parsed.exportedAt).toLocaleDateString('en-ZA') : 'Unknown date'}<br><br>
+        <strong>Merge</strong> = add to existing contracts (duplicates skipped)<br>
+        <strong>Replace All</strong> = delete everything and load this backup`;
+      const acts = document.getElementById('importActions');
+      acts.style.display = 'flex';
+    } catch {
+      showToast('⚠ Invalid backup file');
+      importData = null;
+    }
+  };
+  reader.readAsText(file);
+}
+
+function doImport(mode) {
+  if (!importData) { showToast('⚠ No file loaded'); return; }
+  let existing = loadContracts();
+  let result;
+  if (mode === 'replace') {
+    result = importData;
+  } else {
+    const existingIds = new Set(existing.map(c => c.id));
+    const newOnes = importData.filter(c => !existingIds.has(c.id));
+    result = [...existing, ...newOnes];
+  }
+  saveContracts(result);
+  importData = null;
+  document.getElementById('importPreview').style.display = 'none';
+  document.getElementById('importActions').style.display = 'none';
+  document.getElementById('importFile').value = '';
+  refreshExportStats();
+  showToast(`✓ ${mode === 'replace' ? 'Replaced' : 'Merged'} — ${result.length} contracts loaded`);
+}
+
+function confirmWipeAll() {
+  const all = loadContracts();
+  document.getElementById('modalTitle').textContent = 'Delete All Contracts?';
+  document.getElementById('modalBody').innerHTML = `This will permanently delete all <strong>${all.length}</strong> contracts. Export a backup first — this cannot be undone!`;
+  document.getElementById('modalConfirm').textContent = 'Delete All';
+  document.getElementById('modalConfirm').onclick = () => {
+    saveContracts([]);
+    refreshExportStats();
+    closeModal();
+    showToast('All contracts deleted');
+  };
+  document.getElementById('confirmModal').classList.add('open');
+}
+
+// ══════════════════════════════════════════════
+//  WHATSAPP CONTRACT
+// ══════════════════════════════════════════════
+function whatsappContract(id) {
+  const c = loadContracts().find(x => x.id === id);
+  if (!c) return;
+
+  const paidAmt = (c.paymentLog||[]).reduce((s,p) => s+p.amount, 0);
+  const balance = Math.max(0, c.item.value - paidAmt);
+  const ref = '#' + c.id.toString().slice(-6);
+
+  const msg =
+`*SANDVELD BUY & SELL*
+801 Voortrekker weg, Redelinghuys
+Contract Ref: ${ref}
+Date: ${formatDate(c.date)}
+
+━━━━━━━━━━━━━━━━━━
+*RENT-TO-OWN AGREEMENT*
+━━━━━━━━━━━━━━━━━━
+
+*Customer:* ${c.customer.name}
+*ID Number:* ${c.customer.idNumber}
+*Address:* ${c.address.street}, ${c.address.city}
+
+━━━━━━━━━━━━━━━━━━
+*ITEM*
+━━━━━━━━━━━━━━━━━━
+${c.item.desc}${c.item.serial ? '\nSerial/Model: ' + c.item.serial : ''}${c.item.condition ? '\nCondition: ' + c.item.condition : ''}
+
+━━━━━━━━━━━━━━━━━━
+*PAYMENT SCHEDULE*
+━━━━━━━━━━━━━━━━━━
+Merchandise Price: ${fmtRNum(c.item.value)}
+Delivery Fee (upfront): ${fmtRNum(c.item.deliveryFee)}
+
+① Deposit (50%): ${fmtRNum(c.payments.deposit)} — on signing ${c.payments.depositPaid ? '✅ PAID' : '⏳ Pending'}
+② Payment 2 (25%): ${fmtRNum(c.payments.p2)}${c.payments.dueDate2 ? ' — due ' + formatDate(c.payments.dueDate2) : ''} ${c.payments.p2Paid ? '✅ PAID' : '⏳ Pending'}
+③ Payment 3 (25%): ${fmtRNum(c.payments.p3)}${c.payments.dueDate3 ? ' — due ' + formatDate(c.payments.dueDate3) : ''} ${c.payments.p3Paid ? '✅ PAID' : '⏳ Pending'}
+
+*Balance Outstanding: ${fmtRNum(balance)}*
+
+━━━━━━━━━━━━━━━━━━
+*TERMS*
+━━━━━━━━━━━━━━━━━━
+• Item remains property of Sandveld Buy & Sell until final payment received.
+• Delivery fee is non-refundable once delivered.
+• Customer is responsible for the item from time of delivery.
+• Late payments may attract a penalty fee.
+• Sandveld Buy & Sell reserves the right to repossess the item if payments are not made.
+
+By accepting this message, ${c.customer.name} confirms agreement to the above terms.
+
+_Sandveld Buy & Sell — ${formatDate(c.date)}_`;
+
+  const phone = (c.customer.whatsapp || c.customer.phone || '').replace(/\D/g, '');
+  const encoded = encodeURIComponent(msg);
+
+  // Open WhatsApp — with number if available, otherwise just open WhatsApp with message ready
+  if (phone) {
+    // Ensure SA country code
+    const intlPhone = phone.startsWith('0') ? '27' + phone.slice(1) : phone.startsWith('27') ? phone : '27' + phone;
+    window.open('https://wa.me/' + intlPhone + '?text=' + encoded, '_blank');
+  } else {
+    // No number saved — open WhatsApp without a specific contact
+    window.open('https://wa.me/?text=' + encoded, '_blank');
+    showToast('No phone number saved — WhatsApp opened, select contact manually');
+  }
+}
+
+// ══════════════════════════════════════════════
+//  PRINT / PDF
+// ══════════════════════════════════════════════
+function printContract(id) {
+  const c = loadContracts().find(x => x.id === id);
+  if (!c) return;
+  const paidAmt = (c.payments.depositPaid ? c.payments.deposit : 0) +
+                  (c.payments.p2Paid ? c.payments.p2 : 0) +
+                  (c.payments.p3Paid ? c.payments.p3 : 0);
+
+  const win = window.open('', '_blank');
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <title>Contract — ${c.customer.name}</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:Georgia,serif;font-size:13px;color:#1a1a1a;padding:24px;max-width:750px;margin:0 auto}
+    .logo-bar{border-bottom:3px solid #1a5c3a;padding-bottom:12px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:flex-end}
+    .biz-name{font-size:22px;font-weight:700;color:#1a5c3a;letter-spacing:0.5px}
+    .biz-sub{font-size:11px;color:#666;margin-top:3px}
+    .ref{font-size:11px;color:#888;text-align:right}
+    .gold-line{height:2px;background:#c9a84c;margin-bottom:18px}
+    h2{font-size:16px;color:#1a5c3a;border-bottom:1px solid #d8d2c4;padding-bottom:6px;margin:16px 0 10px}
+    table{width:100%;border-collapse:collapse;margin-bottom:4px}
+    td{padding:5px 0;font-size:12px;vertical-align:top}
+    td:first-child{color:#666;width:145px}
+    td:last-child{font-weight:400}
+    .pay-table{width:100%;border-collapse:collapse;margin-top:6px}
+    .pay-table th{background:#1a5c3a;color:white;padding:7px 10px;font-size:12px;text-align:left}
+    .pay-table td{padding:7px 10px;border-bottom:1px solid #e8e4da;font-size:12px}
+    .pay-table tr:last-child td{border-bottom:none}
+    .total-row td{font-weight:700;background:#f0f7f3}
+    .terms-block{background:#f9f6f0;border:1px solid #d8d2c4;border-radius:4px;padding:12px;font-size:11px;line-height:1.8;margin-top:8px}
+    .sig-section{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:20px}
+    .sig-box{border-top:1.5px solid #1a1a1a;padding-top:6px}
+    .sig-label{font-size:10px;color:#888;margin-bottom:2px}
+    .sig-img{max-width:100%;max-height:80px;display:block}
+    .status-paid{color:#1a5c3a;font-weight:700}
+    .status-unpaid{color:#c9a84c}
+    @media print{body{padding:12px}.no-print{display:none}}
+  </style></head><body>
+  <div class="logo-bar">
+    <div>
+      <div class="biz-name">Sandveld Buy &amp; Sell</div>
+      <div class="biz-sub">801 Voortrekker weg, Redelinghuys</div>
+    </div>
+    <div class="ref">
+      Ref: #${c.id.toString().slice(-6)}<br>
+      Date: ${formatDate(c.date)}<br>
+      Status: <span style="color:${c.status==='paid'?'#1a5c3a':'#c9a84c'};font-weight:700">${c.status.toUpperCase()}</span>
+    </div>
+  </div>
+  <div class="gold-line"></div>
+
+  <div style="text-align:center;font-size:17px;font-weight:700;letter-spacing:1px;margin-bottom:18px;color:#1a5c3a">
+    RENT-TO-OWN AGREEMENT
+  </div>
+
+  <h2>Item Details</h2>
+  <table>
+    <tr><td>Description</td><td>${c.item.desc}</td></tr>
+    ${c.item.serial ? `<tr><td>Serial / Model</td><td>${c.item.serial}</td></tr>` : ''}
+    ${c.item.condition ? `<tr><td>Condition</td><td>${c.item.condition}</td></tr>` : ''}
+    <tr><td>Item Value</td><td>${fmtRNum(c.item.value)}</td></tr>
+    <tr><td><strong>Merchandise Total</strong></td><td><strong>${fmtRNum(c.item.value)}</strong></td></tr>
+    <tr><td>Delivery Fee (upfront, separate)</td><td>${fmtRNum(c.item.deliveryFee)}</td></tr>
+    <tr><td><strong>Grand Total</strong></td><td><strong>${fmtRNum(c.item.total)}</strong></td></tr>
+  </table>
+
+  <h2>Payment Schedule</h2>
+  <table class="pay-table">
+    <thead><tr><th>#</th><th>Description</th><th>Amount</th><th>Due Date</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr style="background:#faf3e0"><td>—</td><td>Delivery Fee (upfront, separate)</td><td>${fmtRNum(c.item.deliveryFee)}</td><td>On signing</td><td style="color:#c9a84c;font-weight:700">Upfront</td></tr>
+      <tr><td>1</td><td>Deposit — merchandise (50%)</td><td>${fmtRNum(c.payments.deposit)}</td><td>On signing</td><td class="${c.payments.depositPaid?'status-paid':'status-unpaid'}">${c.payments.depositPaid?'✓ Paid':'Pending'}</td></tr>
+      <tr><td>2</td><td>Payment 2 — merchandise (25%)</td><td>${fmtRNum(c.payments.p2)}</td><td>${c.payments.dueDate2 ? formatDate(c.payments.dueDate2) : 'TBD'}</td><td class="${c.payments.p2Paid?'status-paid':'status-unpaid'}">${c.payments.p2Paid?'✓ Paid':'Pending'}</td></tr>
+      <tr><td>3</td><td>Payment 3 — merchandise (25%)</td><td>${fmtRNum(c.payments.p3)}</td><td>${c.payments.dueDate3 ? formatDate(c.payments.dueDate3) : 'TBD'}</td><td class="${c.payments.p3Paid?'status-paid':'status-unpaid'}">${c.payments.p3Paid?'✓ Paid':'Pending'}</td></tr>
+      <tr class="total-row"><td colspan="2">Merchandise Paid (instalments)</td><td>${fmtRNum(paidAmt)}</td><td></td><td></td></tr>
+      <tr class="total-row"><td colspan="2">Merchandise Balance Outstanding</td><td>${fmtRNum(c.item.value - paidAmt)}</td><td></td><td></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Customer Details</h2>
+  <table>
+    <tr><td>Full Name</td><td>${c.customer.name}</td></tr>
+    <tr><td>ID Number</td><td>${c.customer.idNumber}</td></tr>
+    ${c.customer.dob ? `<tr><td>Date of Birth</td><td>${c.customer.dob}</td></tr>` : ''}
+    ${c.customer.phone ? `<tr><td>Phone</td><td>${c.customer.phone}</td></tr>` : ''}
+    ${c.customer.whatsapp ? `<tr><td>WhatsApp</td><td>${c.customer.whatsapp}</td></tr>` : ''}
+    <tr><td>Address</td><td>${c.address.street}${c.address.suburb?', '+c.address.suburb:''}, ${c.address.city}${c.address.postal?' '+c.address.postal:''}${c.address.province?', '+c.address.province:''}</td></tr>
+    ${c.address.delivery ? `<tr><td>Delivery Address</td><td>${c.address.delivery}</td></tr>` : ''}
+  </table>
+
+  ${(c.employment.employer || c.employment.income) ? `
+  <h2>Employment</h2>
+  <table>
+    ${c.employment.employer ? `<tr><td>Employer</td><td>${c.employment.employer}</td></tr>` : ''}
+    ${c.employment.income ? `<tr><td>Gross Monthly Income</td><td>${fmtRNum(c.employment.income)}</td></tr>` : ''}
+    ${c.employment.netIncome ? `<tr><td>Net Monthly Income</td><td>${fmtRNum(c.employment.netIncome)}</td></tr>` : ''}
+    ${c.employment.type ? `<tr><td>Employment Type</td><td>${c.employment.type}</td></tr>` : ''}
+    ${c.employment.payday ? `<tr><td>Pay Day</td><td>${c.employment.payday}</td></tr>` : ''}
+  </table>` : ''}
+
+  ${c.nok.name ? `
+  <h2>Next of Kin / Reference</h2>
+  <table>
+    <tr><td>Name</td><td>${c.nok.name}</td></tr>
+    ${c.nok.rel ? `<tr><td>Relationship</td><td>${c.nok.rel}</td></tr>` : ''}
+    ${c.nok.phone ? `<tr><td>Phone</td><td>${c.nok.phone}</td></tr>` : ''}
+  </table>` : ''}
+
+  <h2>Terms &amp; Conditions</h2>
+  <div class="terms-block">
+    1. <strong>Ownership:</strong> The item remains the sole property of Sandveld Buy &amp; Sell until the final payment is received in full.<br>
+    2. <strong>Payment Terms:</strong> 50% deposit on signing (merchandise price only); remaining 50% split into two equal instalments of 25% each. The delivery fee is a separate upfront charge paid on signing and is excluded from the instalment schedule.<br>
+    3. <strong>Late Payments:</strong> Late payments may attract a penalty. Sandveld Buy &amp; Sell reserves the right to repossess the item if payments are not made.<br>
+    4. <strong>Care of Item:</strong> The Customer accepts full responsibility for the item from the time of delivery. Any damage, theft, or loss is the Customer's liability.<br>
+    5. <strong>Delivery:</strong> The delivery fee is non-refundable once the item has been delivered.<br>
+    6. <strong>Cancellation:</strong> If the Customer cancels after delivery, Sandveld Buy &amp; Sell will reclaim the item. Amounts paid may be forfeited.<br>
+    7. <strong>Governing Law:</strong> This agreement is governed by the laws of the Republic of South Africa.
+  </div>
+
+  <div class="sig-section" style="margin-top:24px">
+    <div class="sig-box">
+      <div class="sig-label">Customer Signature</div>
+      ${c.signature ? `<img src="${c.signature}" class="sig-img" alt="Customer Signature">` : '<div style="height:60px"></div>'}
+      <div style="font-size:11px;margin-top:6px">${c.customer.name}<br>Date: ${formatDate(c.date)}</div>
+    </div>
+    <div class="sig-box">
+      <div class="sig-label">Store Representative</div>
+      ${c.repSignature ? `<img src="${c.repSignature}" class="sig-img" alt="Rep Signature">` : '<div style="height:60px"></div>'}
+      <div style="font-size:11px;margin-top:6px">Sandveld Buy &amp; Sell<br>Date: ${formatDate(c.date)}</div>
+    </div>
+  </div>
+
+  <div style="text-align:center;font-size:10px;color:#aaa;margin-top:28px;border-top:1px solid #e8e4da;padding-top:12px">
+    Sandveld Buy &amp; Sell · 801 Voortrekker weg, Redelinghuys · Contract Ref #${c.id.toString().slice(-6)}
+  </div>
+
+  <div class="no-print" style="text-align:center;margin-top:20px">
+    <button onclick="window.print()" style="padding:12px 32px;background:#1a5c3a;color:white;border:none;border-radius:8px;font-size:14px;cursor:pointer">Print / Save as PDF</button>
+  </div>
+  <script>window.onload=()=>setTimeout(()=>window.print(),400)<\/script>
+  </body></html>`);
+  win.document.close();
+}
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+document.getElementById('contractDate').value = new Date().toISOString().split('T')[0];
+calcPayments();
+
+// ══════════════════════════════════════════════
+//  PWA — SERVICE WORKER + INSTALL PROMPT
+// ══════════════════════════════════════════════
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  showInstallBanner();
+});
+
+function showInstallBanner() {
+  if (document.getElementById('installBanner')) return;
+  const banner = document.createElement('div');
+  banner.id = 'installBanner';
+  banner.innerHTML = `
+    <div style="
+      position:fixed;bottom:0;left:0;right:0;z-index:9000;
+      background:#1a5c3a;color:white;padding:14px 16px;
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+      box-shadow:0 -4px 20px rgba(0,0,0,0.25);
+      padding-bottom:max(14px,env(safe-area-inset-bottom))
+    ">
+      <div>
+        <div style="font-weight:500;font-size:14px">Install Sandveld App</div>
+        <div style="font-size:12px;opacity:0.8;margin-top:2px">Add to home screen for quick access</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-shrink:0">
+        <button onclick="dismissInstall()" style="
+          padding:8px 14px;border:1px solid rgba(255,255,255,0.4);border-radius:8px;
+          background:transparent;color:white;font-family:'DM Sans',sans-serif;
+          font-size:13px;cursor:pointer
+        ">Later</button>
+        <button onclick="doInstall()" style="
+          padding:8px 16px;border:none;border-radius:8px;
+          background:#c9a84c;color:white;font-family:'DM Sans',sans-serif;
+          font-size:13px;font-weight:500;cursor:pointer
+        ">Install</button>
+      </div>
+    </div>`;
+  document.body.appendChild(banner);
+}
+
+function doInstall() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(() => {
+    deferredPrompt = null;
+    dismissInstall();
+  });
+}
+
+function dismissInstall() {
+  const b = document.getElementById('installBanner');
+  if (b) b.remove();
+}
+
+window.addEventListener('appinstalled', () => {
+  dismissInstall();
+  showToast('✓ App installed successfully!');
+});
+</script>
+</body>
+</html>
